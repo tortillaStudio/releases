@@ -1,3 +1,9 @@
-# releases
+# tortillaPress — instalador
 
-Descargas e instaladores. Cada proyecto tiene sus propias instrucciones.
+Instalar o actualizar (el mismo comando):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tortillastudio/releases/bastarda/install.sh | bash
+```
+
+Instala en `~/Applications/tortillaPress.app`. Tus ajustes (`~/.bastarda_QM`) no se tocan.
