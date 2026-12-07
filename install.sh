@@ -10,7 +10,8 @@ REPO="tortillastudio/releases"
 PROJECT="bastarda"
 APP_NAME="tortillaPress.app"
 DEST_DIR="${TP_DEST:-$HOME/Applications}"
-URL="${TP_URL:-https://github.com/$REPO/releases/download/$PROJECT-latest/tortillaPress.zip.enc}"
+ARCH="$(uname -m)"   # arm64 (Apple chip) or x86_64 (Intel)
+URL="${TP_URL:-https://github.com/$REPO/releases/download/$PROJECT-latest/tortillaPress-$ARCH.zip.enc}"
 
 say()  { printf '\033[1m==> %s\033[0m\n' "$*"; }
 fail() { printf '\033[31mError: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -47,13 +48,6 @@ ditto -x -k "$TMP/app.zip" "$TMP/new" || fail "El archivo descargado está daña
 [ -d "$TMP/new/$APP_NAME" ] || fail "El archivo descargado no contiene $APP_NAME."
 BIN="$(ls "$TMP/new/$APP_NAME/Contents/MacOS" | head -1)"
 [ -x "$TMP/new/$APP_NAME/Contents/MacOS/$BIN" ] || fail "La app descargada está incompleta."
-
-# The app is built for Intel; Apple Silicon Macs need Rosetta to run it.
-if [ "$(uname -m)" = "arm64" ] && ! /usr/bin/pgrep -q oahd; then
-  say "Instalando Rosetta (necesario en Macs Apple Silicon)..."
-  softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 \
-    || fail "No se pudo instalar Rosetta. Corre: softwareupdate --install-rosetta"
-fi
 
 # Quarantine is only set by browsers/AirDrop/Mail, not curl; strip anyway for safety.
 xattr -dr com.apple.quarantine "$TMP/new/$APP_NAME" 2>/dev/null || true
