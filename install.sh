@@ -9,7 +9,14 @@ main() {
 REPO="tortillastudio/releases"
 PROJECT="bastarda"
 APP_NAME="tortillaPress.app"
-DEST_DIR="${TP_DEST:-$HOME/Applications}"
+# /Applications by default (all users); ~/Applications only if /Applications is not writable (standard user account)
+if [ -n "${TP_DEST:-}" ]; then
+  DEST_DIR="$TP_DEST"
+elif [ -w /Applications ]; then
+  DEST_DIR="/Applications"
+else
+  DEST_DIR="$HOME/Applications"
+fi
 ARCH="$(uname -m)"   # arm64 (Apple chip) or x86_64 (Intel)
 URL="${TP_URL:-https://github.com/$REPO/releases/download/$PROJECT-latest/tortillaPress-$ARCH.zip.enc}"
 
